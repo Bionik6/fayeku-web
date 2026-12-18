@@ -317,3 +317,15 @@ test('jsConfig returns correct shape for EUR', function () {
         'maxAmount' => 99_999_999_999,
     ]);
 });
+
+// ─── toMajorUnits ─────────────────────────────────────────────────────────────
+
+test('toMajorUnits convertit la plus petite unité vers l\'unité principale', function (int $amount, string $code, int|float $expected) {
+    expect(CurrencyService::toMajorUnits($amount, $code))->toBe($expected);
+})->with([
+    'XOF sans décimales' => [118_000, 'XOF', 118_000],
+    'JPY sans décimales' => [5_000, 'JPY', 5_000],
+    'EUR en centimes' => [1_250, 'EUR', 12.5],
+    'USD en cents' => [147_559, 'USD', 1475.59],
+    'devise inconnue comme format()' => [9_900, 'ZZZ', 9_900],
+]);

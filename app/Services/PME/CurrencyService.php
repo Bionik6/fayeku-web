@@ -95,6 +95,21 @@ class CurrencyService
     }
 
     /**
+     * Convert an amount stored in the smallest unit into the currency's main
+     * unit, for exports and accounting tools that expect real values.
+     *
+     * Same convention as format(): unknown currencies have no minor unit.
+     *   XOF 118_000 => 118000 (no conversion)
+     *   EUR   1_250 => 12.5   (cents to euros)
+     */
+    public static function toMajorUnits(int $amount, string $code): int|float
+    {
+        $decimals = self::currencies()[$code]['decimals'] ?? 0;
+
+        return $decimals > 0 ? $amount / (10 ** $decimals) : $amount;
+    }
+
+    /**
      * Parse a user-input string into the smallest unit (cents).
      *
      * For XOF: "1 500 000" => 1500000 (no conversion)

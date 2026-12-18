@@ -1,17 +1,17 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
+use App\Enums\Compta\ExportFormat;
+use App\Enums\PME\InvoiceStatus;
 use App\Models\Auth\AccountantCompany;
 use App\Models\Auth\Company;
-use App\Enums\Compta\ExportFormat;
 use App\Models\Compta\ExportHistory;
-use App\Services\Compta\ExcelExporter;
-use App\Services\Compta\ExportService;
 use App\Models\PME\Client;
-use App\Enums\PME\InvoiceStatus;
 use App\Models\PME\Invoice;
 use App\Models\Shared\User;
+use App\Services\Compta\ExcelExporter;
+use App\Services\Compta\ExportService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 uses(RefreshDatabase::class);
@@ -80,17 +80,51 @@ test('ExcelExporter génère un fichier xlsx valide', function () {
     expect($sheet->getCell('F1')->getValue())->toBe('Débit');
     expect($sheet->getCell('G1')->getValue())->toBe('Crédit');
 
-    // Ligne 1 : Débit Client (TTC)
+    // Ligne 1 : Débit Client (TTC) — montants FCFA exportés tels quels
     expect($sheet->getCell('D2')->getValue())->toBe('411000');
-    expect($sheet->getCell('F2')->getValue())->toEqual(1180);
+    expect($sheet->getCell('F2')->getValue())->toEqual(118_000);
 
     // Ligne 2 : Crédit Ventes (HT)
     expect($sheet->getCell('D3')->getValue())->toBe('710000');
-    expect($sheet->getCell('G3')->getValue())->toEqual(1000);
+    expect($sheet->getCell('G3')->getValue())->toEqual(100_000);
 
     // Ligne 3 : Crédit TVA
     expect($sheet->getCell('D4')->getValue())->toBe('445710');
-    expect($sheet->getCell('G4')->getValue())->toEqual(180);
+    expect($sheet->getCell('G4')->getValue())->toEqual(18_000);
+
+    @unlink($filePath);
+});
+
+test('ExcelExporter convertit les montants en centimes des devises à décimales', function () {
+    ['smes' => $smes] = excelTestCreateFirm();
+
+    $invoice = excelTestCreateInvoice($smes[0], [
+        'currency' => 'EUR',
+        'subtotal' => 125_050,
+        'tax_amount' => 22_509,
+        'total' => 147_559,
+        'amount_paid' => 147_559,
+    ]);
+
+    $filePath = (new ExcelExporter)->export(collect([$invoice]));
+    $sheet = IOFactory::load($filePath)->getActiveSheet();
+
+    expect($sheet->getCell('F2')->getValue())->toEqual(1475.59)
+        ->and($sheet->getCell('G3')->getValue())->toEqual(1250.50)
+        ->and($sheet->getCell('G4')->getValue())->toEqual(225.09)
+        ->and($sheet->getStyle('F2')->getNumberFormat()->getFormatCode())->toBe('#,##0.00');
+
+    @unlink($filePath);
+});
+
+test('ExcelExporter affiche les montants FCFA sans décimales', function () {
+    ['smes' => $smes] = excelTestCreateFirm();
+
+    $filePath = (new ExcelExporter)->export(collect([excelTestCreateInvoice($smes[0])]));
+    $sheet = IOFactory::load($filePath)->getActiveSheet();
+
+    expect($sheet->getStyle('F2')->getNumberFormat()->getFormatCode())->toBe('#,##0')
+        ->and($sheet->getStyle('G3')->getNumberFormat()->getFormatCode())->toBe('#,##0');
 
     @unlink($filePath);
 });

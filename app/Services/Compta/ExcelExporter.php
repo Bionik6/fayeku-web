@@ -4,6 +4,7 @@ namespace App\Services\Compta;
 
 use App\Interfaces\Compta\AccountingExporterInterface;
 use App\Models\PME\Invoice;
+use App\Services\PME\CurrencyService;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -95,9 +96,13 @@ class ExcelExporter implements AccountingExporterInterface
         $reference = $invoice->reference ?? '';
         $clientName = $invoice->client?->name ?? '';
         $companyName = $invoice->company?->name ?? '';
-        $subtotal = $invoice->subtotal / 100;
-        $taxAmount = $invoice->tax_amount / 100;
-        $total = $invoice->total / 100;
+        // Montants stockés dans la plus petite unité de la devise : le FCFA tel
+        // quel, l'EUR/USD en centimes. Le cabinet attend les valeurs réelles.
+        $currency = $invoice->currency ?? 'XOF';
+        $subtotal = CurrencyService::toMajorUnits((int) $invoice->subtotal, $currency);
+        $taxAmount = CurrencyService::toMajorUnits((int) $invoice->tax_amount, $currency);
+        $total = CurrencyService::toMajorUnits((int) $invoice->total, $currency);
+        $amountFormat = CurrencyService::hasDecimals($currency) ? '#,##0.00' : '#,##0';
 
         // Ligne 1 : Débit 411000 Clients (TTC)
         $this->writeRow($sheet, $row, [
@@ -110,7 +115,7 @@ class ExcelExporter implements AccountingExporterInterface
             '',
             $clientName,
             $companyName,
-        ]);
+        ], $amountFormat);
         $row++;
 
         // Ligne 2 : Crédit 710000 Ventes (HT)
@@ -124,7 +129,7 @@ class ExcelExporter implements AccountingExporterInterface
             $subtotal,
             $clientName,
             $companyName,
-        ]);
+        ], $amountFormat);
         $row++;
 
         // Ligne 3 : Crédit 445710 TVA collectée (si TVA > 0)
@@ -139,7 +144,7 @@ class ExcelExporter implements AccountingExporterInterface
                 $taxAmount,
                 $clientName,
                 $companyName,
-            ]);
+            ], $amountFormat);
             $row++;
         }
 
@@ -147,10 +152,12 @@ class ExcelExporter implements AccountingExporterInterface
     }
 
     /** @param array<int, mixed> $values */
+    /** @param array<int, string|int|float> $values */
     private function writeRow(
         Worksheet $sheet,
         int $row,
         array $values,
+        string $amountFormat,
     ): void {
         foreach ($values as $col => $value) {
             $colLetter = Coordinate::stringFromColumnIndex($col + 1);
@@ -168,8 +175,8 @@ class ExcelExporter implements AccountingExporterInterface
         }
 
         // Format montant columns (Débit = F, Crédit = G)
-        $sheet->getStyle("F{$row}")->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->getStyle("G{$row}")->getNumberFormat()->setFormatCode('#,##0.00');
+        $sheet->getStyle("F{$row}")->getNumberFormat()->setFormatCode($amountFormat);
+        $sheet->getStyle("G{$row}")->getNumberFormat()->setFormatCode($amountFormat);
 
         if ($row % 2 === 0) {
             $sheet->getStyle("A{$row}:I{$row}")->applyFromArray([
