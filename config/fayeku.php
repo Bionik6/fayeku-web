@@ -28,7 +28,17 @@ return [
     'otp_channel' => env('OTP_CHANNEL', 'email'),
     'require_email_verification' => (bool) env('FAYEKU_REQUIRE_EMAIL_VERIFICATION', true),
     'fne_api_url' => env('FNE_API_URL', ''),
+    'fne_api_key' => env('FNE_API_KEY'),
     'fne_test_url' => env('FNE_TEST_URL', 'http://54.247.95.108/ws'),
+
+    /*
+     * Certification DGID (Sénégal) — en suspens tant que l'État n'a pas publié
+     * les modalités techniques. Désactivée : les factures SN ne passent par
+     * aucun connecteur fiscal. À activer uniquement quand le connecteur DGID
+     * sera réellement implémenté.
+     */
+    'dgid_enabled' => (bool) env('FAYEKU_DGID_ENABLED', false),
+
     'countries' => [
         'SN' => ['name' => 'Sénégal',       'prefix' => '+221', 'label' => 'SEN (+221)'],
         'CI' => ['name' => "Côte d'Ivoire", 'prefix' => '+225', 'label' => 'CIV (+225)'],

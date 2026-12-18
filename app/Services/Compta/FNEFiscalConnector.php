@@ -2,12 +2,12 @@
 
 namespace App\Services\Compta;
 
-use Illuminate\Support\Facades\Http;
 use App\DTOs\Compta\FiscalCertification;
 use App\DTOs\Compta\FneInvoicePayload;
 use App\Enums\Compta\CertificationAuthority;
 use App\Interfaces\Compta\FiscalConnectorInterface;
 use App\Models\PME\Invoice;
+use Illuminate\Support\Facades\Http;
 
 class FNEFiscalConnector implements FiscalConnectorInterface
 {
@@ -15,7 +15,7 @@ class FNEFiscalConnector implements FiscalConnectorInterface
     {
         $url = rtrim(config('fayeku.fne_api_url'), '/\\');
 
-        $response = Http::withToken(env('FNE_API_KEY'))
+        $response = Http::withToken((string) config('fayeku.fne_api_key'))
             ->post("{$url}/external/invoices/sign", FneInvoicePayload::fromInvoice($invoice));
 
         if (! $response->successful()) {

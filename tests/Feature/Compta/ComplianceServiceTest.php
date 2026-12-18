@@ -1,14 +1,14 @@
 <?php
 
-use Carbon\Carbon;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use App\Enums\Compta\CertificationAuthority;
+use App\Enums\PME\InvoiceStatus;
+use App\Models\PME\Invoice;
 use App\Services\Compta\ComplianceService;
 use App\Services\Compta\DGIDConnector;
 use App\Services\Compta\FNEFiscalConnector;
-use App\Enums\PME\InvoiceStatus;
-use App\Models\PME\Invoice;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -115,4 +115,55 @@ test('certify() ne fait rien si aucun connecteur ne supporte le pays', function 
     $fresh = $invoice->fresh();
     expect($fresh->certification_authority)->toBeNull();
     expect($fresh->status)->toBe(InvoiceStatus::Draft);
+});
+
+// ─── FNE — configuration ──────────────────────────────────────────────────────
+
+test('le connecteur FNE s\'authentifie avec la clé lue depuis la config', function () {
+    config(['fayeku.fne_api_key' => 'fne-secret-key']);
+    fakeSuccessfulFneResponse();
+
+    (new ComplianceService([new FNEFiscalConnector]))->certify(makeFneInvoice());
+
+    Http::assertSent(fn ($request) => $request->hasHeader('Authorization', 'Bearer fne-secret-key'));
+});
+
+// ─── DGID — feature flag ──────────────────────────────────────────────────────
+
+test('la certification DGID est désactivée par défaut', function () {
+    expect(config('fayeku.dgid_enabled'))->toBeFalse();
+});
+
+test('flag DGID coupé : une facture SN traverse la certification sans changement', function () {
+    config(['fayeku.dgid_enabled' => false]);
+    app()->forgetInstance(ComplianceService::class);
+    $invoice = makeDgidInvoice();
+
+    app(ComplianceService::class)->certify($invoice);
+
+    $fresh = $invoice->fresh();
+    expect($fresh->certification_authority)->toBeNull()
+        ->and($fresh->status)->toBe(InvoiceStatus::Draft);
+});
+
+test('flag DGID activé : le connecteur DGID est branché sur les factures SN', function () {
+    config(['fayeku.dgid_enabled' => true]);
+    app()->forgetInstance(ComplianceService::class);
+    $invoice = makeDgidInvoice();
+
+    expect(fn () => app(ComplianceService::class)->certify($invoice))
+        ->toThrow(RuntimeException::class, 'DGID API not yet available');
+
+    expect($invoice->fresh()->status)->toBe(InvoiceStatus::CertificationFailed);
+});
+
+test('le flag DGID ne touche pas la certification FNE des factures CI', function () {
+    config(['fayeku.dgid_enabled' => false]);
+    app()->forgetInstance(ComplianceService::class);
+    fakeSuccessfulFneResponse();
+    $invoice = makeFneInvoice();
+
+    app(ComplianceService::class)->certify($invoice);
+
+    expect($invoice->fresh()->certification_authority)->toBe(CertificationAuthority::FNE);
 });
