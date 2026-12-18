@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\SafeUploadExtension;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
@@ -232,7 +233,7 @@ new #[Title('Paramètres')] #[Layout('layouts::pme')] class extends Component {
             return;
         }
 
-        $extension = strtolower($this->logoUpload->getClientOriginalExtension() ?: 'png');
+        $extension = SafeUploadExtension::for($this->logoUpload, fallback: 'png');
         $path = "company-logos/{$company->id}.{$extension}";
 
         if ($company->logo_path && $company->logo_path !== $path && Storage::exists($company->logo_path)) {

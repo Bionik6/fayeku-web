@@ -8,6 +8,8 @@ use App\Models\Auth\Company;
 use App\Models\Compta\DismissedAlert;
 use App\Services\Compta\AlertService;
 use App\Models\PME\Invoice;
+use App\Services\Compta\PortfolioService;
+use Illuminate\Database\Eloquent\Builder;
 
 new #[Title('Alertes')] class extends Component {
     #[Url(as: 'filtre')]
@@ -27,6 +29,8 @@ new #[Title('Alertes')] class extends Component {
 
     public function viewInvoice(string $id): void
     {
+        abort_unless($this->portfolioInvoices()->whereKey($id)->exists(), 404);
+
         $this->selectedInvoiceId = $id;
     }
 
@@ -42,10 +46,25 @@ new #[Title('Alertes')] class extends Component {
             return null;
         }
 
-        return Invoice::query()
-            ->where('id', $this->selectedInvoiceId)
+        return $this->portfolioInvoices()
+            ->whereKey($this->selectedInvoiceId)
             ->with(['client', 'lines'])
             ->first();
+    }
+
+    /**
+     * Factures des PME actuellement suivies par le cabinet : borne toute
+     * lecture par identifiant au portefeuille actif (anti-IDOR inter-cabinets).
+     *
+     * @return Builder<Invoice>
+     */
+    private function portfolioInvoices(): Builder
+    {
+        $smeIds = $this->firm
+            ? app(PortfolioService::class)->activeSmeIds($this->firm)
+            : collect();
+
+        return Invoice::query()->whereIn('company_id', $smeIds);
     }
 
     public function setFilter(string $key): void

@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\PME;
 
+use App\Services\PME\TreasuryService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use App\Services\PME\TreasuryService;
 
 class TreasuryExportController extends Controller
 {
@@ -40,8 +40,8 @@ class TreasuryExportController extends Controller
 
             foreach ($dashboard['rows'] as $row) {
                 fputcsv($stream, [
-                    $row['document'],
-                    $row['client_name'],
+                    $this->neutralizeFormula($row['document']),
+                    $this->neutralizeFormula($row['client_name']),
                     $row['total'],
                     $row['remaining'],
                     $row['due_at_label'],
@@ -58,5 +58,19 @@ class TreasuryExportController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Neutralise l'injection de formule CSV : une cellule texte qui commence
+     * par =, +, -, @, tabulation ou retour chariot serait exécutée par Excel
+     * ou LibreOffice à l'ouverture. On la préfixe d'une apostrophe.
+     */
+    private function neutralizeFormula(mixed $value): mixed
+    {
+        if (is_string($value) && preg_match('/^[=+\-@\t\r]/', $value) === 1) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }

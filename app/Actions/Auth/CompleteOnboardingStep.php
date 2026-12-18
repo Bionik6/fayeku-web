@@ -7,6 +7,7 @@ use App\Models\Auth\Company;
 use App\Models\Compta\PartnerInvitation;
 use App\Models\PME\Client;
 use App\Support\PhoneNumber;
+use App\Support\SafeUploadExtension;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -85,7 +86,7 @@ class CompleteOnboardingStep
 
     private function persistLogo(Company $company, UploadedFile $logo): void
     {
-        $extension = strtolower($logo->getClientOriginalExtension() ?: 'png');
+        $extension = SafeUploadExtension::for($logo, fallback: 'png');
         $path = "company-logos/{$company->id}.{$extension}";
 
         if ($company->logo_path && $company->logo_path !== $path && Storage::exists($company->logo_path)) {

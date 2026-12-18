@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\SafeUploadExtension;
 use App\Enums\PME\ProposalDocumentStatus;
 use App\Models\Auth\Company;
 use App\Models\PME\ProposalDocument;
@@ -262,7 +263,7 @@ new #[Title('Proforma')] #[Layout('layouts::pme')] class extends Component {
                 Storage::delete($current);
             }
 
-            $ext = strtolower($this->poFile->getClientOriginalExtension() ?: 'pdf');
+            $ext = SafeUploadExtension::for($this->poFile, fallback: 'pdf');
             $filename = 'bc-'.now()->format('YmdHis').'.'.$ext;
             $path = "pme/proformas/{$this->proforma->id}/bc/{$filename}";
             Storage::put($path, file_get_contents($this->poFile->getRealPath()));

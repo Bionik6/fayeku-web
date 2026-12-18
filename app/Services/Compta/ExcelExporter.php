@@ -2,9 +2,9 @@
 
 namespace App\Services\Compta;
 
-use Illuminate\Support\Collection;
 use App\Interfaces\Compta\AccountingExporterInterface;
 use App\Models\PME\Invoice;
+use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -156,8 +156,11 @@ class ExcelExporter implements AccountingExporterInterface
             $colLetter = Coordinate::stringFromColumnIndex($col + 1);
             $cell = $sheet->getCell($colLetter.$row);
 
-            // Force account codes (column D) as explicit text
-            if ($colLetter === 'D') {
+            // Tout texte est écrit en chaîne explicite : les noms de client,
+            // d'entreprise et les références viennent des PME et ne doivent
+            // jamais être interprétés comme formule (« =HYPERLINK(...) ») dans
+            // le tableur du cabinet. Les codes comptables (colonne D) aussi.
+            if (is_string($value) || $colLetter === 'D') {
                 $cell->setValueExplicit((string) $value, DataType::TYPE_STRING);
             } else {
                 $cell->setValue($value);

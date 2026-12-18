@@ -119,13 +119,7 @@ new #[Title('Export groupé')] class extends Component {
     #[Computed]
     public function selectedClientsCount(): int
     {
-        if ($this->clientSelection === 'all') {
-            return $this->firm
-                ? app(PortfolioService::class)->activeSmeIds($this->firm)->count()
-                : 0;
-        }
-
-        return count($this->selectedClientIds);
+        return count($this->resolveClientIds());
     }
 
     // ─── Actions ──────────────────────────────────────────────────────────
@@ -274,14 +268,26 @@ new #[Title('Export groupé')] class extends Component {
         return $count.' '.($count > 1 ? 'clients sélectionnés' : 'client sélectionné');
     }
 
-    /** @return array<int, string> */
+    /**
+     * Identifiants des PME à exporter, toujours bornés au portefeuille actif
+     * du cabinet : `selectedClientIds` vient du client et ne doit jamais
+     * permettre d'exporter les factures d'une PME suivie par un autre cabinet.
+     *
+     * @return array<int, string>
+     */
     private function resolveClientIds(): array
     {
-        if ($this->clientSelection === 'all' && $this->firm) {
-            return app(PortfolioService::class)->activeSmeIds($this->firm)->toArray();
+        if (! $this->firm) {
+            return [];
         }
 
-        return $this->selectedClientIds;
+        $portfolioIds = app(PortfolioService::class)->activeSmeIds($this->firm);
+
+        if ($this->clientSelection === 'all') {
+            return $portfolioIds->values()->all();
+        }
+
+        return $portfolioIds->intersect($this->selectedClientIds)->values()->all();
     }
 
     private function exportFilteredInvoices(): Collection

@@ -37,7 +37,7 @@ class QuotaService
                 'quota_type' => $t, 'period_start' => $period,
                 'used' => $amount, 'created_at' => now(), 'updated_at' => now()],
             ['company_id', 'quota_type', 'period_start'],
-            ['used' => DB::raw("quota_usage.used + {$amount}"), 'updated_at' => now()]
+            ['used' => DB::raw('quota_usage.used + '.(int) $amount), 'updated_at' => now()]
         );
     }
 

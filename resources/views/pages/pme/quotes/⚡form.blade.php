@@ -11,6 +11,7 @@ use App\Services\PME\ProposalDocumentService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -492,7 +493,11 @@ class extends Component {
     private function validateForm(): void
     {
         $this->validate([
-            'clientId'            => ['required', 'string', 'exists:clients,id'],
+            'clientId'            => [
+                'required',
+                'string',
+                Rule::exists('clients', 'id')->where('company_id', $this->company?->id)
+            ],
             'reference'           => ['required', 'string', 'max:50'],
             'issuedAt'            => ['required', 'date'],
             'validUntil'          => ['required', 'date', 'after_or_equal:issuedAt'],
@@ -518,6 +523,7 @@ class extends Component {
             ],
         ], [
             'clientId.required'            => __('Veuillez sélectionner un client.'),
+            'clientId.exists'              => __('Ce client est introuvable.'),
             'reference.required'           => __('La référence est requise.'),
             'issuedAt.required'            => __("La date d'émission est requise."),
             'validUntil.required'          => __('La date de validité est requise.'),

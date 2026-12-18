@@ -54,7 +54,9 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $email)->first();
 
-        if ($user) {
+        // Un compte inactif (cabinet en attente d'activation, compte désactivé)
+        // ne doit pas pouvoir contourner son blocage via le reset de mot de passe.
+        if ($user?->is_active) {
             Auth::login($user);
 
             return redirect()->intended($user->dashboardUrl());

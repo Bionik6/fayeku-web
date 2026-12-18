@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\SafeUploadExtension;
 use App\Enums\PME\InvoiceStatus;
 use App\Enums\PME\PaymentMethod;
 use App\Enums\PME\ReminderChannel;
@@ -697,7 +698,7 @@ new #[Title('Facture')] #[Layout('layouts::pme')] class extends Component {
     private function resolvePaymentProofPath(): ?string
     {
         if ($this->paymentProofFile) {
-            $ext = strtolower($this->paymentProofFile->getClientOriginalExtension() ?: 'bin');
+            $ext = SafeUploadExtension::for($this->paymentProofFile, fallback: 'bin');
             $filename = 'proof-'.now()->format('YmdHis').'.'.$ext;
             $path = "pme/invoices/{$this->invoice->id}/payments/{$filename}";
             Storage::put($path, file_get_contents($this->paymentProofFile->getRealPath()));

@@ -28,10 +28,10 @@ Route::get('/pricing', [MarketingPageController::class, 'pricing'])->name('marke
 Route::get('/entreprises', [MarketingPageController::class, 'enterprises'])->name('marketing.enterprises');
 Route::get('/accountants', [MarketingPageController::class, 'accountants'])->name('marketing.accountants');
 Route::get('/accountant/join', [MarketingPageController::class, 'accountantsJoin'])->name('marketing.accountants.join');
-Route::post('/accountant/join', [MarketingPageController::class, 'accountantsJoinStore'])->name('marketing.accountants.join.store');
+Route::post('/accountant/join', [MarketingPageController::class, 'accountantsJoinStore'])->middleware('throttle:public-form')->name('marketing.accountants.join.store');
 Route::get('/conformite', [MarketingPageController::class, 'compliance'])->name('marketing.compliance');
 Route::get('/contact', [MarketingPageController::class, 'contact'])->name('marketing.contact');
-Route::post('/contact', [MarketingPageController::class, 'contactStore'])->name('marketing.contact.store');
+Route::post('/contact', [MarketingPageController::class, 'contactStore'])->middleware('throttle:public-form')->name('marketing.contact.store');
 Route::get('/mentions-legales', [MarketingPageController::class, 'legal'])->defaults('page', 'mentions-legales')->name('marketing.legal');
 Route::get('/confidentialite', [MarketingPageController::class, 'legal'])->defaults('page', 'confidentialite')->name('marketing.privacy');
 
@@ -53,9 +53,11 @@ Route::middleware(['auth', 'verified.email', 'profile:accountant_firm'])->prefix
 // La syntaxe `{param:public_code}` indique à Laravel d'utiliser `public_code`
 // comme clé de route (binding + génération d'URL). Notre `Route::bind()`
 // au-dessus prend le relais sur la résolution pour ajouter le scope par type.
-Route::get('f/{invoice:public_code}/pdf', InvoicePdfController::class)->name('pme.invoices.pdf');
-Route::get('d/{quotePublic:public_code}/pdf', ProposalDocumentPdfController::class)->name('pme.quotes.pdf');
-Route::get('p/{proformaPublic:public_code}/pdf', ProposalDocumentPdfController::class)->name('pme.proformas.pdf');
+Route::middleware('throttle:public-pdf')->group(function () {
+    Route::get('f/{invoice:public_code}/pdf', InvoicePdfController::class)->name('pme.invoices.pdf');
+    Route::get('d/{quotePublic:public_code}/pdf', ProposalDocumentPdfController::class)->name('pme.quotes.pdf');
+    Route::get('p/{proformaPublic:public_code}/pdf', ProposalDocumentPdfController::class)->name('pme.proformas.pdf');
+});
 
 Route::middleware(['auth', 'verified.email', 'profile:sme'])->prefix('pme')->group(function () {
     // Wizard d'onboarding : exclu de `onboarding.completed` (sinon boucle de redirect).
