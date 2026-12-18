@@ -24,6 +24,7 @@
 
     $firstDateLabel = __("Date d'émission: ");
     $secondDateLabel = $isInvoice ? __("Date d'échéance: ") : __("Valide jusqu'au: ");
+    $issuedAt = $doc->issued_at ?? $doc->created_at;
     $secondDate = $isInvoice ? $doc->due_at : $doc->valid_until;
 
     $uniqueTaxRates = $doc->lines->where('tax_rate', '>', 0)->pluck('tax_rate')->unique();
@@ -183,8 +184,12 @@
         <td class="doc-cell">
             <div class="doc-label">{{ $docTypeLabel }}</div>
             <div class="doc-ref">{{ $doc->reference }}</div>
-            <div class="doc-date first">{{ $firstDateLabel }} {{ $doc->issued_at->locale('fr_FR')->translatedFormat('j F Y') }}</div>
-            <div class="doc-date">{{ $secondDateLabel }} {{ $secondDate->locale('fr_FR')->translatedFormat('j F Y') }}</div>
+            @if ($issuedAt)
+                <div class="doc-date first">{{ $firstDateLabel }} {{ $issuedAt->locale('fr_FR')->translatedFormat('j F Y') }}</div>
+            @endif
+            @if ($secondDate)
+                <div class="doc-date">{{ $secondDateLabel }} {{ $secondDate->locale('fr_FR')->translatedFormat('j F Y') }}</div>
+            @endif
         </td>
     </tr>
 </table>
