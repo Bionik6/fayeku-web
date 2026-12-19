@@ -412,11 +412,11 @@ test('l\'export Excel comptable écrit les noms de client en texte, jamais en fo
     $path = app(ExcelExporter::class)->export(collect([$invoice->load(['client', 'company'])]));
     $sheet = IOFactory::load($path)->getActiveSheet();
 
-    foreach (['C2', 'H2', 'I2'] as $coordinate) {
+    foreach (['C2', 'I2', 'J2'] as $coordinate) {
         expect($sheet->getCell($coordinate)->getDataType())->toBe(DataType::TYPE_STRING);
     }
 
-    expect($sheet->getCell('H2')->getValue())->toBe('=HYPERLINK("https://evil.test","Cliquez")');
+    expect($sheet->getCell('I2')->getValue())->toBe('=HYPERLINK("https://evil.test","Cliquez")');
 
     @unlink($path);
 });

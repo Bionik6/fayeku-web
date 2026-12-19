@@ -66,6 +66,7 @@ class ExcelExporter implements AccountingExporterInterface
             'Libellé écriture',
             'Débit',
             'Crédit',
+            'Devise',
             'Client',
             'Entreprise',
         ];
@@ -75,7 +76,7 @@ class ExcelExporter implements AccountingExporterInterface
             $cell->setValue($header);
         }
 
-        $headerRange = 'A1:I1';
+        $headerRange = 'A1:J1';
         $sheet->getStyle($headerRange)->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 11],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '024D4D']],
@@ -113,6 +114,7 @@ class ExcelExporter implements AccountingExporterInterface
             'Facture '.$reference.' - '.$clientName,
             $total,
             '',
+            $currency,
             $clientName,
             $companyName,
         ], $amountFormat);
@@ -127,6 +129,7 @@ class ExcelExporter implements AccountingExporterInterface
             'Facture '.$reference.' - '.$clientName,
             '',
             $subtotal,
+            $currency,
             $clientName,
             $companyName,
         ], $amountFormat);
@@ -142,6 +145,7 @@ class ExcelExporter implements AccountingExporterInterface
                 'TVA Facture '.$reference.' - '.$clientName,
                 '',
                 $taxAmount,
+                $currency,
                 $clientName,
                 $companyName,
             ], $amountFormat);
@@ -179,7 +183,7 @@ class ExcelExporter implements AccountingExporterInterface
         $sheet->getStyle("G{$row}")->getNumberFormat()->setFormatCode($amountFormat);
 
         if ($row % 2 === 0) {
-            $sheet->getStyle("A{$row}:I{$row}")->applyFromArray([
+            $sheet->getStyle("A{$row}:J{$row}")->applyFromArray([
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'F8FAFA']],
             ]);
         }
@@ -187,7 +191,7 @@ class ExcelExporter implements AccountingExporterInterface
 
     private function autoSizeColumns(Worksheet $sheet): void
     {
-        foreach (range('A', 'I') as $col) {
+        foreach (range('A', 'J') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
     }

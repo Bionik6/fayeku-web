@@ -79,6 +79,9 @@ test('ExcelExporter génère un fichier xlsx valide', function () {
     expect($sheet->getCell('D1')->getValue())->toBe('N° compte');
     expect($sheet->getCell('F1')->getValue())->toBe('Débit');
     expect($sheet->getCell('G1')->getValue())->toBe('Crédit');
+    expect($sheet->getCell('H1')->getValue())->toBe('Devise');
+    expect($sheet->getCell('I1')->getValue())->toBe('Client');
+    expect($sheet->getCell('J1')->getValue())->toBe('Entreprise');
 
     // Ligne 1 : Débit Client (TTC) — montants FCFA exportés tels quels
     expect($sheet->getCell('D2')->getValue())->toBe('411000');
@@ -109,7 +112,10 @@ test('ExcelExporter convertit les montants en centimes des devises à décimales
     $filePath = (new ExcelExporter)->export(collect([$invoice]));
     $sheet = IOFactory::load($filePath)->getActiveSheet();
 
-    expect($sheet->getCell('F2')->getValue())->toEqual(1475.59)
+    expect($sheet->getCell('H2')->getValue())->toBe('EUR')
+        ->and($sheet->getCell('H3')->getValue())->toBe('EUR')
+        ->and($sheet->getCell('H4')->getValue())->toBe('EUR')
+        ->and($sheet->getCell('F2')->getValue())->toEqual(1475.59)
         ->and($sheet->getCell('G3')->getValue())->toEqual(1250.50)
         ->and($sheet->getCell('G4')->getValue())->toEqual(225.09)
         ->and($sheet->getStyle('F2')->getNumberFormat()->getFormatCode())->toBe('#,##0.00');
@@ -123,7 +129,8 @@ test('ExcelExporter affiche les montants FCFA sans décimales', function () {
     $filePath = (new ExcelExporter)->export(collect([excelTestCreateInvoice($smes[0])]));
     $sheet = IOFactory::load($filePath)->getActiveSheet();
 
-    expect($sheet->getStyle('F2')->getNumberFormat()->getFormatCode())->toBe('#,##0')
+    expect($sheet->getCell('H2')->getValue())->toBe('XOF')
+        ->and($sheet->getStyle('F2')->getNumberFormat()->getFormatCode())->toBe('#,##0')
         ->and($sheet->getStyle('G3')->getNumberFormat()->getFormatCode())->toBe('#,##0');
 
     @unlink($filePath);
