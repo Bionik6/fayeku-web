@@ -74,9 +74,16 @@ class MarketingPageController extends Controller
 
     public function compliance(): View
     {
+        if ($this->dgidEnabled()) {
+            return $this->render('marketing.compliance', [
+                'title' => 'Conformité Fayeku | DGID Sénégal',
+                'description' => 'Découvrez l’approche Fayeku pour la conformité DGID au Sénégal, pensée pour les PME et cabinets.',
+            ]);
+        }
+
         return $this->render('marketing.compliance', [
-            'title' => 'Conformité Fayeku | DGID Sénégal',
-            'description' => 'Découvrez l’approche Fayeku pour la conformité DGID au Sénégal, pensée pour les PME et cabinets.',
+            'title' => 'Conformité & sécurité | Fayeku',
+            'description' => 'Mentions obligatoires, archivage des factures et sécurité des données : l’approche conformité de Fayeku pour les PME et cabinets.',
         ]);
     }
 
@@ -118,11 +125,23 @@ class MarketingPageController extends Controller
         };
     }
 
+    /**
+     * La DGID n'a pas encore publié ses modalités : tant que le flag est
+     * coupé, le site public ne mentionne pas la conformité DGID.
+     */
+    private function dgidEnabled(): bool
+    {
+        return (bool) config('fayeku.dgid_enabled');
+    }
+
     private function render(string $view, array $data = []): View
     {
         $site = config('marketing.site');
         $path = request()->path();
         $canonicalPath = $path === '/' ? '' : '/'.trim($path, '/');
+        $keywords = $this->dgidEnabled()
+            ? $site['keywords']
+            : array_filter($site['keywords'], fn (string $keyword): bool => $keyword !== 'DGID');
 
         return view($view, array_merge([
             'site' => $site,
@@ -130,7 +149,8 @@ class MarketingPageController extends Controller
             'legalLinks' => config('marketing.legal_links'),
             'metaTitle' => $data['title'] ?? $site['name'],
             'metaDescription' => $data['description'] ?? $site['description'],
-            'metaKeywords' => implode(', ', $site['keywords']),
+            'metaKeywords' => implode(', ', $keywords),
+            'dgidEnabled' => $this->dgidEnabled(),
             'canonicalUrl' => rtrim($site['url'], '/').($canonicalPath ?: '/'),
         ], $data));
     }

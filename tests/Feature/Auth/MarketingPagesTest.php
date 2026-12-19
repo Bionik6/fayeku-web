@@ -10,7 +10,7 @@ dataset('marketing pages', [
     ['/accountants', 'Fayeku Compta'],
     ['/accountant/join', 'Vous êtes un cabinet'],
     ['/pricing', 'Découvrez les offres'],
-    ['/conformite', 'Préparé pour la'],
+    ['/conformite', 'Conforme dès aujourd'],
     ['/contact', 'Parlons de votre'],
     ['/mentions-legales', 'Mentions légales'],
     ['/confidentialite', 'Politique de confidentialité'],
@@ -22,6 +22,50 @@ test('marketing pages can be rendered', function (string $uri, string $text) {
         ->assertSee('Fayeku')
         ->assertSee($text, false);
 })->with('marketing pages');
+
+test('le site public ne mentionne pas la DGID tant que le flag est coupé', function (string $uri) {
+    config(['fayeku.dgid_enabled' => false]);
+
+    $this->get($uri)
+        ->assertOk()
+        ->assertDontSee('DGID', false);
+})->with([
+    '/',
+    '/entreprises',
+    '/accountants',
+    '/accountant/join',
+    '/pricing',
+    '/conformite',
+    '/contact',
+    '/mentions-legales',
+    '/confidentialite',
+]);
+
+test('les mentions DGID réapparaissent quand le flag est activé', function (string $uri, string $text) {
+    config(['fayeku.dgid_enabled' => true]);
+
+    $this->get($uri)
+        ->assertOk()
+        ->assertSee($text, false);
+})->with([
+    'accueil' => ['/', 'Quid de la conformité DGID ?'],
+    'entreprises' => ['/entreprises', 'prête pour la transition DGID demain'],
+    'tarifs' => ['/pricing', 'Conformité DGID dès disponibilité officielle'],
+    'conformité' => ['/conformite', 'Transmission vers la DGID'],
+]);
+
+test('la page conformité adapte ses métadonnées au flag DGID', function () {
+    config(['fayeku.dgid_enabled' => false]);
+    $this->get('/conformite')
+        ->assertSee('Conformité & sécurité | Fayeku')
+        ->assertDontSee('DGID Sénégal')
+        ->assertViewHas('metaKeywords', fn (string $keywords): bool => ! str_contains($keywords, 'DGID'));
+
+    config(['fayeku.dgid_enabled' => true]);
+    $this->get('/conformite')
+        ->assertSee('Conformité Fayeku | DGID Sénégal', false)
+        ->assertViewHas('metaKeywords', fn (string $keywords): bool => str_contains($keywords, 'DGID'));
+});
 
 test('login and register pages reuse the Fayeku branding', function () {
     $this->get(route('login'))

@@ -516,6 +516,7 @@
                     <p class="text-sm" style="color: var(--color-marketing-slate);">{{ $feature['desc'] }}</p>
                 </article>
             @endforeach
+            @if ($dgidEnabled)
             <article class="card p-6 relative">
                 <div class="absolute top-5 right-5 text-[10px] font-semibold tracking-wider uppercase px-2 py-1 rounded-full" style="background: var(--color-mint-100); color: var(--color-teal-fayeku);">En préparation</div>
                 <div class="w-9 h-9 rounded-lg flex items-center justify-center mb-4" style="background: var(--color-mint-100); color: var(--color-teal-fayeku);">
@@ -524,6 +525,7 @@
                 <h3 class="font-semibold mb-1">Conformité DGID</h3>
                 <p class="text-sm" style="color: var(--color-marketing-slate);">Intégration dès disponibilité officielle des modalités techniques.</p>
             </article>
+            @endif
         </div>
     </div>
 </section>
@@ -561,6 +563,7 @@
     </div>
 </section>
 
+@if ($dgidEnabled)
 <section class="py-10 sm:py-12 lg:py-20">
     <div class="max-w-7xl mx-auto px-5 lg:px-8">
         <div class="border rounded-3xl px-6 sm:px-8 lg:px-10 py-8 lg:py-7 flex flex-col lg:flex-row items-start lg:items-center gap-6 lg:gap-8" style="background: var(--color-mint-50); border-color: var(--color-mint-200);">
@@ -587,6 +590,7 @@
         </div>
     </div>
 </section>
+@endif
 
 <section class="pb-12 sm:pb-16 lg:pb-28">
     <div class="max-w-7xl mx-auto px-5 lg:px-8">
@@ -623,7 +627,7 @@
         ['q' => "Puis-je tester Fayeku avant de m'engager ?", 'a' => "Oui, 30 jours d'essai sont inclus sur tous les plans, sans engagement et sans paiement préalable."],
         ['q' => 'Comment marche le programme partenaire comptable ?', 'a' => "Vous recommandez Fayeku à vos clients PME et touchez 15% de commission récurrente tant qu'ils restent abonnés."],
         ['q' => 'Le paiement annuel est-il obligatoire ?', 'a' => "Non. Vous pouvez payer au mois ou bénéficier de 2 mois offerts en payant à l'année."],
-        ['q' => 'Quid de la conformité DGID ?', 'a' => 'Fayeku intègrera la conformité officielle dès publication des modalités techniques par la DGID, sur les plans Essentiel et Entreprise.'],
+        ...($dgidEnabled ? [['q' => 'Quid de la conformité DGID ?', 'a' => 'Fayeku intègrera la conformité officielle dès publication des modalités techniques par la DGID, sur les plans Essentiel et Entreprise.']] : []),
         ['q' => 'Où est hébergée la plateforme ?', 'a' => 'Sur des serveurs sécurisés en Europe (Hetzner, Helsinki), avec sauvegardes quotidiennes.'],
         ['q' => "Qu'arrive-t-il à mes données si j'arrête Fayeku ?", 'a' => "Vous pouvez exporter l'ensemble de vos données (factures, clients, paiements) au format CSV ou PDF à tout moment."],
     ];

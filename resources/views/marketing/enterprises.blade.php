@@ -102,7 +102,7 @@
         <div>
             <p class="eyebrow mb-3">Anatomie d'une facture Fayeku</p>
             <h2 class="h2 mb-5">Tout y est. Rien n'est laissé au hasard.</h2>
-            <p class="text-lg leading-relaxed mb-6" style="color: var(--color-marketing-slate);">Logo, NINEA, mentions légales, TVA, numérotation continue. Conforme dès aujourd'hui, prête pour la transition DGID demain.</p>
+            <p class="text-lg leading-relaxed mb-6" style="color: var(--color-marketing-slate);">Logo, NINEA, mentions légales, TVA, numérotation continue. Conforme dès aujourd'hui{{ $dgidEnabled ? ', prête pour la transition DGID demain' : '' }}.</p>
             <ul class="space-y-3" style="color: var(--color-marketing-ink);">
                 <li class="flex items-start gap-3"><span class="check"></span>Logo, coordonnées et NINEA pré-remplis</li>
                 <li class="flex items-start gap-3"><span class="check"></span>Numérotation continue automatique</li>

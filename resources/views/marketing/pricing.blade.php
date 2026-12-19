@@ -56,7 +56,7 @@
                 'Prévision de trésorerie 90 jours',
                 'Devis avec signature électronique <span class="opacity-70">(bientôt)</span>',
                 'Multi-devises (FCFA, EUR, USD)',
-                'Conformité DGID dès disponibilité officielle',
+                ...($dgidEnabled ? ['Conformité DGID dès disponibilité officielle'] : []),
                 'Accès Fayeku Compta inclus',
                 'Support WhatsApp prioritaire · 4h ouvrées',
             ],
@@ -115,7 +115,7 @@
                 ['Facturation récurrente automatique',      '—', '✓', '✓'],
                 ['Multi-devises (FCFA, EUR, USD)',          '—', '✓', '✓'],
                 ['Bons de commande',                        '—', '✓', '✓'],
-                ['Conformité DGID (dès disponibilité)',     '—', '✓', '✓'],
+                ...($dgidEnabled ? [['Conformité DGID (dès disponibilité)', '—', '✓', '✓']] : []),
             ],
         ],
         [
@@ -205,7 +205,7 @@
         ['q' => "Quelle est la différence entre Basique et Essentiel ?", 'a' => "Basique gère vos factures avec des relances <strong>manuelles</strong> (WhatsApp, email). Essentiel ajoute les relances WhatsApp <strong>automatiques</strong> (J-3 à J+60), le scoring de fiabilité client, la prévision de trésorerie 90 jours et le support prioritaire."],
         ['q' => "Combien d'utilisateurs sont inclus ?", 'a' => "Basique : 1 utilisateur. Essentiel : 3 utilisateurs (supplémentaire 3 000 FCFA/mois). Entreprise : jusqu'à 25 utilisateurs inclus (supplémentaire 2 000 FCFA/mois)."],
         ['q' => "Comment payer ?", 'a' => "Wave, Orange Money, virement bancaire. Paiement mensuel ou annuel (2 mois offerts à l'année). Pas de frais de setup."],
-        ['q' => "Et la conformité DGID ?", 'a' => "Fayeku intégrera nativement la conformité DGID dans les plans Essentiel et Entreprise dès publication officielle, sans surcoût."],
+        ...($dgidEnabled ? [['q' => "Et la conformité DGID ?", 'a' => "Fayeku intégrera nativement la conformité DGID dans les plans Essentiel et Entreprise dès publication officielle, sans surcoût."]] : []),
     ];
 @endphp
 
